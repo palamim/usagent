@@ -106,18 +106,17 @@ Gatekeeper quarantine flag so it opens without a right-click, then
 reopens it. Prompts to add it to Login Items if it isn't already there.
 Requires the `gh` CLI, authenticated (`gh auth login`).
 
-## First launch: Keychain prompt
+## Keychain access
 
 The OAuth token lives in the macOS Keychain under the service name
-`Claude Code-credentials`, created by the Claude Code CLI — not by this
-app. The first time usagent reads (or refreshes and writes back) it,
-macOS will prompt for your login password to authorize access. **Click
-"Always Allow"** (not "Allow") — otherwise you'll be prompted again on
-every launch or every refresh.
+`Claude Code-credentials`, created by the Claude Code CLI. usagent reads
+and refreshes it through `/usr/bin/security` — the same Apple-signed tool
+the CLI uses — so it is already trusted by the item and you shouldn't be
+asked for your password. (Earlier versions called the Keychain API
+directly; because the app is ad-hoc signed, macOS re-prompted after every
+rebuild or CLI token rewrite.)
 
-If you're prompted repeatedly even after that, the Keychain item's ACL
-may have been reset (e.g. after rebuilding with a different code
-signature). Re-authorizing once with "Always Allow" fixes it again.
+If you still see a prompt, click **Always Allow** once.
 
 ## Why direct API calls, not a companion state file
 
