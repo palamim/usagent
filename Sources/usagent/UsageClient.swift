@@ -48,14 +48,19 @@ struct UsageClient: UsageFetching {
         self.tokenRefresher = tokenRefresher
     }
 
-    private static let dateDecoder: JSONDecoder = {
+    static let dateDecoder: JSONDecoder = {
         let decoder = JSONDecoder()
         decoder.dateDecodingStrategy = .custom { decoder in
             let container = try decoder.singleValueContainer()
             let string = try container.decode(String.self)
-            let formatter = ISO8601DateFormatter()
-            formatter.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
-            guard let date = formatter.date(from: string) else {
+            // The API has returned both "…:00.123+00:00" and "…:00+00:00",
+            // and ISO8601DateFormatter rejects whichever form it isn't
+            // configured for, so try each.
+            let withFraction = ISO8601DateFormatter()
+            withFraction.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+            let plain = ISO8601DateFormatter()
+            plain.formatOptions = [.withInternetDateTime]
+            guard let date = withFraction.date(from: string) ?? plain.date(from: string) else {
                 throw DecodingError.dataCorruptedError(in: container, debugDescription: "Unrecognized date: \(string)")
             }
             return date
